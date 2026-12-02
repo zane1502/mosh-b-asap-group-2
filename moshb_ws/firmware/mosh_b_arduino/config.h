@@ -51,6 +51,8 @@
 
 #define I_ZONE_FRAC   0.15f
 #define I_ZONE_MIN    0.30f         // rad/s
+#define I_ZONE_TIMEOUT_MS  400      // error outside the zone this long: integrate anyway (clipped)
+#define I_ZONE_TIMEOUT_FRAMES (I_ZONE_TIMEOUT_MS * PID_RATE / 1000)
 
 #define ACTIVE_STOP        1
 #define ACTIVE_STOP_BELOW  0.6f

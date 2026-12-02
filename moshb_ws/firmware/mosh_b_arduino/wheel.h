@@ -28,6 +28,7 @@ struct Wheel {
   // control
   float target;                // rad/s
   float iTerm;                 // PWM
+  uint8_t outZone;             // frames the error has stayed outside the integration zone
   int16_t pwm;                 // output -255..255
   bool sat;                    // output at the limit while under PID
 };

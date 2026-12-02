@@ -17,6 +17,7 @@ void wheelResetState(Wheel &w)
   w.speed = 0;
   w.prevSpeed = 0;
   w.iTerm = 0;
+  w.outZone = 0;
   w.pwm = 0;
   w.sat = false;
 }
@@ -43,12 +44,14 @@ void wheelControl(Wheel &w, WheelMode mode, int openPwm)
   w.sat = false;
   if (mode == MODE_OPEN) {
     w.iTerm = 0;
+    w.outZone = 0;
     w.pwm = constrain(openPwm, -MAX_PWM, MAX_PWM);
     return;
   }
   if (mode == MODE_IDLE || w.target == 0) {
     // Stopped means stopped: no integral, and no PWM once the wheel is (nearly) still.
     w.iTerm = 0;
+    w.outZone = 0;
     w.pwm = 0;
 #if ACTIVE_STOP
     if (mode == MODE_PID && fabs(w.speed) > ACTIVE_STOP_BELOW)
@@ -63,9 +66,15 @@ void wheelControl(Wheel &w, WheelMode mode, int openPwm)
   const float ff = (w.target > 0) ? ffMag : -ffMag;
   const float d = -w.g.kd * (w.speed - w.prevSpeed) * PID_RATE;
   const float base = ff + w.g.kp * e + d;
-  // Integral separation: integrate only near the target (config.h I_ZONE_*).
-  const bool inZone = fabs(e) <= max(I_ZONE_MIN, I_ZONE_FRAC * fabs(w.target));
-  const float iNew = inZone ? constrain(w.iTerm + w.g.ki * e / PID_RATE, -MAX_PWM, MAX_PWM) : w.iTerm;
+  // Integral separation: integrate near the target only, unless the error has stayed outside the zone
+  // longer than a normal step takes (a feed-forward that is off, e.g. a low battery): then integrate it,
+  // clipped to the zone.
+  const float zone = max(I_ZONE_MIN, I_ZONE_FRAC * fabs(w.target));
+  const bool inZone = fabs(e) <= zone;
+  if (inZone) w.outZone = 0;
+  else if (w.outZone < 255) w.outZone++;
+  const float eI = inZone ? e : (w.outZone >= I_ZONE_TIMEOUT_FRAMES ? constrain(e, -zone, zone) : 0.0f);
+  const float iNew = constrain(w.iTerm + w.g.ki * eI / PID_RATE, -MAX_PWM, MAX_PWM);
   float u = base + iNew;
   if ((u > MAX_PWM && e > 0) || (u < -MAX_PWM && e < 0)) {
     u = base + w.iTerm;

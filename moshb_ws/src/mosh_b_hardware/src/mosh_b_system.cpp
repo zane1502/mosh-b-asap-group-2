@@ -152,6 +152,7 @@ hardware_interface::CallbackReturn MoshBSystem::on_activate(const rclcpp_lifecyc
     if (!wait_for('A', 500)) RCLCPP_WARN(get_logger(), "No $A for the gains; the Nano keeps its EEPROM gains.");
   }
   // Start from a fresh state line, so the first velocity is 0 and positions start where the wheels are.
+  active_ = false;
   have_state_ = false;
   vel_pending_ = false;
   const auto start = Clock::now();
@@ -167,6 +168,7 @@ hardware_interface::CallbackReturn MoshBSystem::on_activate(const rclcpp_lifecyc
   zero_commands();
   stop_wheels();
   last_log_ = Clock::now();
+  active_ = true;
   RCLCPP_INFO(get_logger(), "Active. Wheel positions start at %.3f / %.3f rad.", wheels_[0].position,
               wheels_[1].position);
   return CallbackReturn::SUCCESS;
@@ -174,6 +176,7 @@ hardware_interface::CallbackReturn MoshBSystem::on_activate(const rclcpp_lifecyc
 
 hardware_interface::CallbackReturn MoshBSystem::on_deactivate(const rclcpp_lifecycle::State &)
 {
+  active_ = false;
   stop_wheels();
   return CallbackReturn::SUCCESS;
 }
@@ -185,6 +188,7 @@ hardware_interface::CallbackReturn MoshBSystem::on_cleanup(const rclcpp_lifecycl
     port_.close();
   }
   configured_ = false;
+  active_ = false;
   return CallbackReturn::SUCCESS;
 }
 
@@ -195,6 +199,7 @@ hardware_interface::CallbackReturn MoshBSystem::on_error(const rclcpp_lifecycle:
     port_.close();
   }
   configured_ = false;
+  active_ = false;
   return CallbackReturn::SUCCESS;
 }
 
@@ -365,7 +370,7 @@ bool MoshBSystem::drain()
 void MoshBSystem::handle_state(const mbp::State & s)
 {
   bool reset_now = false;
-  if (have_state_ && mbp::is_reset(last_.seq, last_.t_us, s.seq, s.t_us, 1000000u / static_cast<uint32_t>(p_.pid_rate))) {
+  if (active_ && have_state_ && mbp::is_reset(last_.seq, last_.t_us, s.seq, s.t_us, 1000000u / static_cast<uint32_t>(p_.pid_rate))) {
     handle_reset("its frame counter and clock restarting");
     reset_now = true;
   }
@@ -380,7 +385,7 @@ void MoshBSystem::handle_state(const mbp::State & s)
   }
   // BOOT is set until the Nano accepts its first $M after power-up.
   if (s.flags & mbp::kFlagBoot) {
-    if (boot_cleared_ && have_state_ && !reset_now) handle_reset("the BOOT flag");
+    if (active_ && boot_cleared_ && have_state_ && !reset_now) handle_reset("the BOOT flag");
   } else {
     boot_cleared_ = true;
   }

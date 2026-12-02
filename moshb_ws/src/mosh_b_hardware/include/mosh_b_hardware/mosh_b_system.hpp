@@ -104,6 +104,7 @@ private:
   mbp::State vel_from_{};         // the frame velocity is computed from
   bool boot_cleared_ = false;     // we have seen $S with BOOT cleared (the Nano took our commands)
   bool configured_ = false;       // the configure handshake is done; any further $I means a reset
+  bool active_ = false;           // after on_activate: only then is a restarted stream a reboot
   Clock::time_point last_rx_{};   // when the newest valid $S arrived
   Clock::time_point last_hello_{};
 
