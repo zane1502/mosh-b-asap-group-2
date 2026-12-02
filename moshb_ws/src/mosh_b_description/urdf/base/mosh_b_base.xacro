@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-  <!--One mesh visual. The static parts (motors, brackets, electronics) do not move, so they are visuals on base_link, not separate links-->
+  <!-- One mesh visual. -->
   <xacro:macro name="base_visual" params="name mesh xyz rpy material">
     <visual name="${name}">
       <origin xyz="${xyz}" rpy="${rpy}"/>
@@ -13,9 +13,9 @@
 
   <link name="base_footprint"/>
 
-  <!--base_link sits midway between the two drive wheels, at axle height. The caster is at the rear-->
+  <!-- base_link sits midway between the two drive wheels, at axle height. -->
   <link name="base_link">
-    <!--Combined inertial of all the parts below-->
+    <!-- Combined inertial of all the parts below -->
     <inertial>
       <origin xyz="-0.081509 0.001653 0.054794" rpy="0 0 0"/>
       <mass value="0.74334"/>
@@ -32,7 +32,7 @@
     <xacro:base_visual name="l298n"          mesh="l298n_Link.stl"          xyz="-0.009880 0.000989 0.046329"   rpy="1.5708 0 -3.1406"    material="red"/>
     <xacro:base_visual name="buck_converter" mesh="buck_converter_Link.stl" xyz="-0.056470 0.023242 0.068970"   rpy="1.5708 0 -3.1406"    material="yellow"/>
 
-    <!--Chassis bounding box-->
+    <!-- Chassis bounding box -->
     <collision>
       <origin xyz="-0.08131 0 0.05862" rpy="0 0 0"/>
       <geometry>

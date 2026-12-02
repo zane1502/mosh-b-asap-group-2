@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-  <!--15 mm ball caster at the rear. Fixed joint + sphere collision; it slides (see gazebo xacro)-->
+  <!-- 15 mm ball caster at the rear. -->
   <xacro:property name="caster_radius" value="0.0075"/>
   <xacro:property name="caster_mass" value="0.00177"/>
 
@@ -25,7 +25,7 @@
     </collision>
   </link>
 
-  <!--z keeps the ball on the ground for whatever wheel_radius the yaml sets-->
+  <!-- z keeps the ball on the ground for whatever wheel_radius the yaml sets -->
   <joint name="caster_joint" type="fixed">
     <origin xyz="-0.169225 -0.001297 ${caster_radius - wheel_radius}" rpy="0 0 0"/>
     <parent link="base_link"/>

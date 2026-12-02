@@ -1,0 +1,9 @@
+<library path="mosh_b_hardware">
+  <class name="mosh_b_hardware/MoshBSystem"
+         type="mosh_b_hardware::MoshBSystem"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>
+      MoSH-B's two drive wheels through the Arduino Nano (firmware v2), over MBP v1 on USB serial.
+    </description>
+  </class>
+</library>

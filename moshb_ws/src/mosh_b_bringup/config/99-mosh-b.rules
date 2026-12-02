@@ -1,0 +1,3 @@
+# udev rule: give MoSH-B's Nano a fixed name, /dev/mosh_b_arduino, so launch and tools find it on any machine.
+
+KERNEL=="ttyAMA0", SYMLINK+="mosh_b_arduino", MODE="0660", GROUP="dialout"

@@ -1,0 +1,33 @@
+# Controllers for the REAL MoSH-B (hardware:=real).
+controller_manager:
+  ros__parameters:
+    update_rate: 50            # Hz; matches the Nano's PID and $S rate
+    use_sim_time: false        # real robot: wall-clock time (no /clock)
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    diff_drive_controller:
+      type: diff_drive_controller/DiffDriveController
+
+diff_drive_controller:
+  ros__parameters:
+    left_wheel_names: ["base_left_wheel_joint"]
+    right_wheel_names: ["base_right_wheel_joint"]
+
+    wheel_separation: 0.16035
+    wheel_radius: 0.0325
+
+    base_frame_id: base_footprint
+    odom_frame_id: odom
+    enable_odom_tf: true
+    position_feedback: true    # odometry from wheel positions (encoder counts), not velocities
+    cmd_vel_timeout: 0.5       # stop if /cmd_vel goes quiet (the Nano's own watchdog is 0.3 s)
+
+    # Limits.
+    linear.x.max_velocity: 0.14
+    linear.x.min_velocity: -0.14
+    linear.x.max_acceleration: 0.4      # m/s^2: 0 -> full speed in 0.35 s; the wheels reach it in ~0.3 s
+    angular.z.max_velocity: 1.6         # rad/s: wheels at +-0.128 m/s
+    angular.z.min_velocity: -1.6
+    angular.z.max_acceleration: 4.0

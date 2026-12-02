@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-  <!--lidar_link faces +x like base_link (the CAD frame faced backwards); the mesh is turned to match-->
+  <!-- lidar_link faces +x like base_link (the CAD frame faced backwards); the mesh is turned to match -->
   <link name="lidar_link">
     <inertial>
       <origin xyz="0 0 -0.013444" rpy="0 0 0"/>

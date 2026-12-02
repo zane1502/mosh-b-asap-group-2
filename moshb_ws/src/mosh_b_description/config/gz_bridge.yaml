@@ -1,4 +1,4 @@
-# ros_gz_bridge topics. Target: ROS 2 Lyrical · Gazebo Jetty.
+# ros_gz_bridge topics.
 - ros_topic_name: "clock"
   gz_topic_name: "clock"
   ros_type_name: "rosgraph_msgs/msg/Clock"

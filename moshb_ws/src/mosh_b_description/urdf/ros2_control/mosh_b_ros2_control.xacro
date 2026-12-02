@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-    <ros2_control name="MoshB_Sim_Wheels" type="system">
-        <hardware>
-            <plugin>gz_ros2_control/GazeboSimSystem</plugin>
-        </hardware>
 
+    <xacro:macro name="mosh_b_wheel_joints">
         <joint name="base_left_wheel_joint">
             <command_interface name="velocity">
                 <param name="min">-10</param>
@@ -22,11 +19,44 @@
             <state_interface name="position"/>
             <state_interface name="velocity"/>
         </joint>
-    </ros2_control>
+    </xacro:macro>
 
-    <gazebo>
-        <plugin filename="libgz_ros2_control-system.so" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
-            <parameters>$(arg controllers_file)</parameters>
-        </plugin>
-    </gazebo>
+    <xacro:if value="${hardware == 'sim'}">
+        <ros2_control name="MoshB_Sim_Wheels" type="system">
+            <hardware>
+                <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+            </hardware>
+            <xacro:mosh_b_wheel_joints/>
+        </ros2_control>
+
+        <gazebo>
+            <plugin filename="libgz_ros2_control-system.so" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+                <parameters>$(arg controllers_file)</parameters>
+            </plugin>
+        </gazebo>
+    </xacro:if>
+
+    <xacro:if value="${hardware == 'real'}">
+        <!-- is_async: read()/write() run in their own thread, so serial I/O never delays the controller loop. -->
+        <ros2_control name="MoshB_Real_Wheels" type="system" is_async="true">
+            <hardware>
+                <plugin>mosh_b_hardware/MoshBSystem</plugin>
+                <param name="device">$(arg device)</param>
+                <param name="baud_rate">115200</param>
+                <param name="pid_rate">50</param>
+                <param name="left_wheel_joint">base_left_wheel_joint</param>
+                <param name="right_wheel_joint">base_right_wheel_joint</param>
+                <!-- Measured 1 Dec 2026 (10 hand turns per wheel). -->
+                <param name="cpr_left">3951</param>
+                <param name="cpr_right">3951</param>
+                <param name="invert_left">false</param>
+                <param name="invert_right">false</param>
+                <param name="max_wheel_speed">4.4</param>
+                <param name="stale_warn_ms">100</param>
+                <param name="stale_error_ms">2000</param>
+                <!-- Gains: left out, so the ones mosh_b_tune saved in the Nano's EEPROM are used (recommended). -->
+            </hardware>
+            <xacro:mosh_b_wheel_joints/>
+        </ros2_control>
+    </xacro:if>
 </robot>

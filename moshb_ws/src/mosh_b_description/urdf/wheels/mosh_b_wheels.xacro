@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-  <!--Drive wheel: CAD mesh visual, cylinder collision, solid-cylinder inertia from the yaml mass-->
+  <!-- Drive wheel: CAD mesh visual, cylinder collision, solid-cylinder inertia from the yaml mass -->
   <xacro:macro name="drive_wheel" params="side y mesh vis_xyz vis_rpy">
     <link name="${side}_wheel_link">
       <inertial>

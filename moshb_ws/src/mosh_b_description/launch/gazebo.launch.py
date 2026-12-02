@@ -1,4 +1,4 @@
-# Spawn mosh_b in Gazebo. Target: ROS 2 Lyrical · Gazebo Jetty.
+# Spawn mosh_b in Gazebo.
 import os
 
 from launch import LaunchDescription
@@ -13,7 +13,6 @@ from ament_index_python.packages import get_package_share_directory
 
 PACKAGE = 'mosh_b_description'
 ROBOT = 'mosh_b'
-
 
 def generate_launch_description():
     share = get_package_share_directory(PACKAGE)
