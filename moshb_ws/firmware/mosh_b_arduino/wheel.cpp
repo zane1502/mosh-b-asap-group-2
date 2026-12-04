@@ -74,7 +74,13 @@ void wheelControl(Wheel &w, WheelMode mode, int openPwm)
   if (inZone) w.outZone = 0;
   else if (w.outZone < 255) w.outZone++;
   const float eI = inZone ? e : (w.outZone >= I_ZONE_TIMEOUT_FRAMES ? constrain(e, -zone, zone) : 0.0f);
-  const float iNew = constrain(w.iTerm + w.g.ki * eI / PID_RATE, -MAX_PWM, MAX_PWM);
+  float iNew = w.iTerm + w.g.ki * eI / PID_RATE;
+#if STALL_RAMP_PWM_S > 0
+  // Stuck (load bigger than the feed-forward expects): raise the drive quickly until the wheel moves.
+  if (fabs(w.speed) < min(STALL_BELOW, 0.5f * a))
+    iNew += (w.target > 0 ? 1.0f : -1.0f) * (float)STALL_RAMP_PWM_S / PID_RATE;
+#endif
+  iNew = constrain(iNew, -MAX_PWM, MAX_PWM);
   float u = base + iNew;
   if ((u > MAX_PWM && e > 0) || (u < -MAX_PWM && e < 0)) {
     u = base + w.iTerm;

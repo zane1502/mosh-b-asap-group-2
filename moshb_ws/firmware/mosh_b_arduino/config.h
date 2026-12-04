@@ -16,6 +16,11 @@
 #define RIGHT_ENC_CPR   3951        // MoSH-B, measured 1 Dec 2026: 39505 counts / 10 hand turns
 #define CPR_MEASURED    1
 
+// ---- stall ramp: while a commanded wheel is (nearly) still, its drive rises this fast until it moves, whatever
+// the load (floor, carpet, turning on the spot). The PID then keeps the drive it found. 0 = off.
+// Ported 3 Dec 2026 from the delivery UGV, where the floor turns stalled without it (values from that robot).
+#define STALL_RAMP_PWM_S  200
+
 #define LEFT_MOTOR_INVERT   0       // MoSH-B checked 1 Dec 2026: +PWM rolls forward, counts go up
 #define RIGHT_MOTOR_INVERT  0
 #define LEFT_ENC_INVERT     0
@@ -56,6 +61,8 @@
 
 #define ACTIVE_STOP        1
 #define ACTIVE_STOP_BELOW  0.6f
+
+#define STALL_BELOW        0.4f      // rad/s: slower than this (and than half the target) counts as stuck
 
 #define MAX_TARGET_RAD_S  30.0f     // commands above this are clamped
 
