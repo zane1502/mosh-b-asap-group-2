@@ -30,7 +30,7 @@ Projected impact from the pitch deck (not yet field-validated):
 All ROS 2 work lives in the `moshb_ws/` colcon workspace. So far it has:
 
 - **`mosh_b_description`**: the robot model exported from SolidWorks. It has two motor-driven wheels, a castor, the drive base, a Raspberry Pi, an L298N motor driver, a buck converter and a lidar. It also includes STL meshes, an RViz view, and Gazebo (Lyrical · Jetty) launch and world files.
-- **`mosh_b_bringup`**: empty for now. Top-level launch files and parameters will go here.
+- **`mosh_b_bringup`**: `real_robot.launch.py` starts the real robot: ros2_control through the Nano on the Pi UART, diff drive on `/cmd_vel`, and the Oradar MS200 lidar on `/scan`. See its README.
 - **`mosh_b_control`**: empty for now. Python nodes for motors, sensors and sun tracking will go here.
 
 Autonomy, battery management, and the Raspberry Pi/microcontroller integration are planned but not yet implemented. The solar panel and cargo rack are not in the current model yet. The pitch describes the target design as a four-wheel autonomous ground vehicle.
@@ -45,7 +45,7 @@ Autonomy, battery management, and the Raspberry Pi/microcontroller integration a
 └── moshb_ws/                  # ROS 2 workspace
     └── src/
         ├── mosh_b_description/  # URDF, meshes, RViz, Gazebo
-        ├── mosh_b_bringup/      # launch + config (empty)
+        ├── mosh_b_bringup/      # real robot launch + config, lidar
         └── mosh_b_control/      # control nodes (empty)
 ```
 

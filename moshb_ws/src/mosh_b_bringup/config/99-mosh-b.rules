@@ -1,3 +1,5 @@
 # udev rule: give MoSH-B's Nano a fixed name, /dev/mosh_b_arduino, so launch and tools find it on any machine.
 
 KERNEL=="ttyAMA0", SYMLINK+="mosh_b_arduino", MODE="0660", GROUP="dialout"
+# Oradar MS200 lidar: its CH9102 USB serial adapter (1a86:55d4) -> /dev/mosh_b_lidar
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="55d4", SYMLINK+="mosh_b_lidar", MODE="0660", GROUP="dialout"
