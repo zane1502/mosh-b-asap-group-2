@@ -1,0 +1,18 @@
+# MoSH-B settings for slam_toolbox (online async). slam_nav.launch.py puts these on top of slam_toolbox's own
+# config/mapper_params_online_async.yaml.
+
+slam_toolbox:
+  ros__parameters:
+    use_sim_time: false
+    mode: mapping
+    odom_frame: odom
+    map_frame: map
+    base_frame: base_footprint
+    scan_topic: /scan
+    min_laser_range: 0.1              # Camsense X1: 0.08 to 8 m
+    max_laser_range: 8.0
+    resolution: 0.05
+    minimum_travel_distance: 0.2      # the robot is slow: add scans more often
+    minimum_travel_heading: 0.2
+    map_update_interval: 2.0
+    transform_timeout: 0.5            # TF crosses Wi-Fi from the Pi
